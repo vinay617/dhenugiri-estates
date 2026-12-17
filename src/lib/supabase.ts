@@ -13,6 +13,7 @@ export type Property = {
   listing_type: string;
   price: string;
   dimensions: string;
+  taluk: string;
   location: string;
   khata_status: string;
   description: string;

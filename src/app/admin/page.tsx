@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase, Property } from "@/lib/supabase";
 import imageCompression from "browser-image-compression";
 import {
@@ -13,6 +13,17 @@ import {
   PlusCircle,
 } from "lucide-react";
 
+const TALUKS = [
+  "Bagepalli",
+  "Chelur",
+  "Chikkaballapur",
+  "Chinthamani",
+  "Devanahalli",
+  "Gouribidanoor",
+  "Gudibande",
+  "Sidlaghatta",
+];
+
 export default function AdminDashboard() {
   const [session, setSession] = useState<any>(null);
   const [email, setEmail] = useState("");
@@ -24,12 +35,14 @@ export default function AdminDashboard() {
   const [listingType, setListingType] = useState("Sale");
   const [price, setPrice] = useState("");
   const [dimensions, setDimensions] = useState("");
+  const [taluk, setTaluk] = useState("Chikkaballapur");
   const [location, setLocation] = useState("");
   const [khataStatus, setKhataStatus] = useState("A-Khata");
   const [description, setDescription] = useState("");
   const [files, setFiles] = useState<FileList | null>(null);
   const [uploading, setUploading] = useState(false);
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [properties, setProperties] = useState<Property[]>([]);
 
   useEffect(() => {
@@ -107,6 +120,7 @@ export default function AdminDashboard() {
           listing_type: listingType,
           price,
           dimensions,
+          taluk,
           location,
           khata_status: khataStatus,
           description,
@@ -120,9 +134,13 @@ export default function AdminDashboard() {
       setTitle("");
       setPrice("");
       setDimensions("");
+      setTaluk("Chikkaballapur");
       setLocation("");
       setDescription("");
       setFiles(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
       alert("Property published successfully!");
       loadProperties();
     } catch (err: any) {
@@ -141,10 +159,40 @@ export default function AdminDashboard() {
     loadProperties();
   }
 
-  async function deleteProperty(id: string) {
-    if (!confirm("Delete this property permanently?")) return;
-    await supabase.from("properties").delete().eq("id", id);
-    loadProperties();
+  async function deleteProperty(item: Property) {
+    if (!confirm("Delete this property and all its photos permanently?")) return;
+
+    try {
+      if (item.image_urls && item.image_urls.length > 0) {
+        const filePaths = item.image_urls
+          .map((url) => {
+            const parts = url.split("/property-images/");
+            return parts.length > 1 ? decodeURIComponent(parts[1]) : null;
+          })
+          .filter((path): path is string => Boolean(path));
+
+        if (filePaths.length > 0) {
+          const { error: storageError } = await supabase.storage
+            .from("property-images")
+            .remove(filePaths);
+
+          if (storageError) {
+            console.error("Storage cleanup warning:", storageError.message);
+          }
+        }
+      }
+
+      const { error: dbError } = await supabase
+        .from("properties")
+        .delete()
+        .eq("id", item.id);
+
+      if (dbError) throw dbError;
+
+      loadProperties();
+    } catch (err: any) {
+      alert("Error deleting property: " + err.message);
+    }
   }
 
   if (!session) {
@@ -275,10 +323,22 @@ export default function AdminDashboard() {
             />
           </div>
 
-          <div className="grid gap-3.5 sm:grid-cols-2">
+          <div className="grid gap-3.5 sm:grid-cols-3">
+            <select
+              value={taluk}
+              onChange={(e) => setTaluk(e.target.value)}
+              aria-label="Select Taluk"
+              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none"
+            >
+              {TALUKS.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
             <input
               required
-              placeholder="Location (e.g., CMC Layout, Chikkaballapur)"
+              placeholder="Area / Village (e.g., CMC Layout, Nandi Road)"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-900 focus:outline-none"
@@ -309,6 +369,7 @@ export default function AdminDashboard() {
               Upload Property Photos (Auto-compressed for fast loading)
             </label>
             <input
+              ref={fileInputRef}
               type="file"
               accept="image/*"
               multiple
@@ -361,6 +422,7 @@ export default function AdminDashboard() {
                   </p>
                   <p className="text-xs text-slate-500">
                     {item.price} • {item.location}
+                    {item.taluk ? `, ${item.taluk}` : ""}
                   </p>
                 </div>
 
@@ -375,7 +437,7 @@ export default function AdminDashboard() {
                     </span>
                   </button>
                   <button
-                    onClick={() => deleteProperty(item.id)}
+                    onClick={() => deleteProperty(item)}
                     aria-label="Delete property"
                     className="rounded-lg bg-red-50 p-2 text-red-600 transition hover:bg-red-100"
                   >
