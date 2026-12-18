@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { supabase, Property } from "@/lib/supabase";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import {
   MapPin,
   Maximize2,
@@ -43,9 +46,6 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
 
-  const whatsappNumber =
-    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919876543210";
-
   useEffect(() => {
     fetchProperties();
   }, []);
@@ -83,39 +83,13 @@ export default function HomePage() {
       ? `${property.location}, ${property.taluk}`
       : property.location;
     const text = `Namaskara Dhenugiri Estates! I am interested in:\n*${property.title}*\nLocation: ${areaText}\nPrice: ${property.price}\nPlease share more details.`;
-    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
+    return buildWhatsAppUrl(text);
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-amber-200 selection:text-slate-900">
+    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 selection:bg-amber-200 selection:text-slate-900">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-900/95 text-white backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-400/30">
-              <Building2 className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight sm:text-xl">
-                Dhenugiri <span className="text-amber-400">Estates</span>
-              </h1>
-              <p className="text-[11px] font-medium tracking-wide text-slate-400">
-                CHIKKABALLAPUR • VERIFIED REAL ESTATE
-              </p>
-            </div>
-          </div>
-
-          <a
-            href={`https://wa.me/${whatsappNumber}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-500 sm:px-5 sm:py-2.5 sm:text-sm"
-          >
-            <PhoneCall className="h-4 w-4" />
-            <span>WhatsApp Us</span>
-          </a>
-        </div>
-      </header>
+      <Navbar />
 
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-slate-900 pb-20 pt-10 text-white sm:pb-24 sm:pt-14">
@@ -361,15 +335,8 @@ export default function HomePage() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
-        <p className="font-semibold text-slate-800">
-          Dhenugiri Estates • Chikkaballapur
-        </p>
-        <p className="mt-1">
-          Trusted Property Advisory for Plots, Farmland, Homes &amp;
-          Commercial Spaces
-        </p>
-      </footer>
+      <Footer />
+
     </div>
   );
 }
