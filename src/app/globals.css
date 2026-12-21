@@ -1,18 +1,58 @@
 @import "tailwindcss";
+/* Tailwind v3 alternative — replace line 1 with these three lines if needed:
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+*/
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip; /* keeps sticky Navbar working while blocking sideways scroll */
   }
 }
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+.listing-page {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
+.listing-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.listing-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  font-size: 1rem; /* 16px prevents automatic zoom on iOS Safari */
+}
+
+.listing-search-action {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .listing-search-bar {
+    flex-wrap: wrap;
+  }
+
+  .listing-search-submit {
+    flex: 1 1 100%;
+  }
 }

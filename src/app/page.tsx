@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   PhoneCall,
   Search,
-  Building2,
   ShieldCheck,
   Home,
 } from "lucide-react";
@@ -87,7 +86,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 selection:bg-amber-200 selection:text-slate-900">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-slate-50 text-slate-900 selection:bg-amber-200 selection:text-slate-900">
       {/* Top Navigation Bar */}
       <Navbar />
 
@@ -113,27 +112,27 @@ export default function HomePage() {
       </section>
 
       {/* Floating Search & Filter Bar */}
-      <div className="relative z-20 mx-auto -mt-12 max-w-6xl px-4">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xl shadow-slate-900/5 sm:p-5">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <div className="relative z-20 mx-auto -mt-12 w-full max-w-6xl px-4">
+        <div className="w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xl shadow-slate-900/5 sm:p-5">
+          <div className="flex w-full min-w-0 flex-col gap-3 md:flex-row md:items-center">
             {/* Search Input */}
-            <div className="relative flex-1">
+            <div className="relative w-full min-w-0 md:flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by village, layout, or Khata (e.g., Nandi Road, A-Khata)..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                placeholder="Search location, site, or Khata..."
+                className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
               />
             </div>
 
-            {/* Taluk / Town Dropdown */}
+            {/* Taluk / Town Dropdown Filter */}
             <select
               value={selectedTaluk}
               onChange={(e) => setSelectedTaluk(e.target.value)}
               aria-label="Filter by Taluk or Area"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+              className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 md:w-48 md:shrink-0"
             >
               {TALUKS.map((taluk) => (
                 <option key={taluk} value={taluk}>
@@ -143,30 +142,30 @@ export default function HomePage() {
             </select>
 
             {/* Sale / Rent Toggle */}
-            <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 p-1">
+            <div className="grid w-full grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 md:flex md:w-auto md:shrink-0 md:items-center md:gap-1.5">
               {LISTING_TYPES.map((type) => (
                 <button
                   key={type}
                   onClick={() => setSelectedType(type)}
-                  className={`flex-1 rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-wider transition sm:flex-none ${
+                  className={`min-w-0 truncate rounded-lg px-2 py-2 text-[11px] font-bold uppercase tracking-wide transition sm:px-4 sm:text-xs ${
                     selectedType === type
                       ? "bg-slate-900 text-white shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  {type === "All" ? "All Types" : `For ${type}`}
+                  {type === "All" ? "All" : `For ${type}`}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Category Pills */}
-          <div className="mt-4 flex gap-2 overflow-x-auto border-t border-slate-100 pt-3.5 pb-1">
+          {/* Category Chips */}
+          <div className="mt-4 flex w-full max-w-full gap-2 overflow-x-auto border-t border-slate-100 pb-1 pt-3.5">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:px-4 sm:text-sm ${
                   selectedCategory === cat
                     ? "bg-amber-500 text-slate-950 shadow-sm"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
@@ -180,7 +179,7 @@ export default function HomePage() {
       </div>
 
       {/* Main Property Grid */}
-      <main className="mx-auto max-w-6xl px-4 py-10">
+      <main className="mx-auto w-full max-w-6xl px-4 py-10">
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h3 className="text-lg font-bold text-slate-900 sm:text-xl">
@@ -336,7 +335,6 @@ export default function HomePage() {
       </main>
 
       <Footer />
-
     </div>
   );
 }
