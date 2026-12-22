@@ -13,6 +13,7 @@ import {
   Search,
   ShieldCheck,
   Home,
+  BadgeCheck,
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -37,11 +38,19 @@ const TALUKS = [
   "Sidlaghatta",
 ];
 
+function isPropertyVerified(property: Property): boolean {
+  return (
+    /\[Verified by Agent\]/i.test(property.description || "") ||
+    /\bverified(\s+by\s+agent)?\b/i.test(property.khata_status || "")
+  );
+}
+
 export default function HomePage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedType, setSelectedType] = useState("All");
   const [selectedTaluk, setSelectedTaluk] = useState("All Areas");
+  const [onlyVerified, setOnlyVerified] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -67,6 +76,7 @@ export default function HomePage() {
       selectedType === "All" || p.listing_type === selectedType;
     const matchesTaluk =
       selectedTaluk === "All Areas" || p.taluk === selectedTaluk;
+    const matchesVerified = !onlyVerified || isPropertyVerified(p);
     const matchesSearch =
       searchQuery.trim() === "" ||
       p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -74,7 +84,13 @@ export default function HomePage() {
       (p.taluk && p.taluk.toLowerCase().includes(searchQuery.toLowerCase())) ||
       p.khata_status.toLowerCase().includes(searchQuery.toLowerCase());
 
-    return matchesCategory && matchesType && matchesTaluk && matchesSearch;
+    return (
+      matchesCategory &&
+      matchesType &&
+      matchesTaluk &&
+      matchesVerified &&
+      matchesSearch
+    );
   });
 
   function getWhatsAppLink(property: Property) {
@@ -159,8 +175,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Category Chips */}
-          <div className="mt-4 flex w-full max-w-full gap-2 overflow-x-auto border-t border-slate-100 pb-1 pt-3.5">
+          {/* Category Chips & Verified Filter */}
+          <div className="mt-4 flex w-full max-w-full items-center gap-2 overflow-x-auto border-t border-slate-100 pb-1 pt-3.5">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -174,6 +190,22 @@ export default function HomePage() {
                 {cat}
               </button>
             ))}
+
+            <span className="h-4 w-px shrink-0 bg-slate-200" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => setOnlyVerified((prev) => !prev)}
+              aria-pressed={onlyVerified}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition sm:px-4 sm:text-sm ${
+                onlyVerified
+                  ? "border-red-600 bg-red-600 text-white shadow-sm"
+                  : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+              }`}
+            >
+              <BadgeCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>Verified Only</span>
+            </button>
           </div>
         </div>
       </div>
@@ -183,8 +215,11 @@ export default function HomePage() {
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h3 className="text-lg font-bold text-slate-900 sm:text-xl">
+              {onlyVerified ? "Verified " : ""}
               {selectedCategory === "All"
-                ? "Featured Properties"
+                ? onlyVerified
+                  ? "Properties"
+                  : "Featured Properties"
                 : selectedCategory}
               {selectedTaluk !== "All Areas" ? ` in ${selectedTaluk}` : ""}
             </h3>
@@ -223,6 +258,7 @@ export default function HomePage() {
                 setSelectedCategory("All");
                 setSelectedType("All");
                 setSelectedTaluk("All Areas");
+                setOnlyVerified(false);
                 setSearchQuery("");
               }}
               className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
@@ -235,6 +271,10 @@ export default function HomePage() {
             {filtered.map((item) => {
               const isSold = item.status === "Sold";
               const isRent = item.listing_type === "Rent";
+              const isVerified = isPropertyVerified(item);
+              const cleanDescription = (item.description || "")
+                .replace(/\s*\[Verified by Agent\]\s*/gi, " ")
+                .trim();
 
               return (
                 <article
@@ -270,6 +310,13 @@ export default function HomePage() {
                       {isSold ? "Sold Out" : `For ${item.listing_type}`}
                     </span>
 
+                    {isVerified && (
+                      <span className="absolute right-3.5 top-3.5 inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                        <BadgeCheck className="h-3.5 w-3.5" />
+                        <span>Verified</span>
+                      </span>
+                    )}
+
                     <span className="absolute bottom-3 left-3.5 inline-flex items-center gap-1 rounded-md bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-800 shadow-sm backdrop-blur-sm">
                       <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                       {item.khata_status}
@@ -303,9 +350,9 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    {item.description && (
+                    {cleanDescription && (
                       <p className="mt-3.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
-                        {item.description}
+                        {cleanDescription}
                       </p>
                     )}
 
